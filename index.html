@@ -1,0 +1,1017 @@
+                      <!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sovereign Survival: Azure Local Decision Game</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#101a33;
+      --panel2:#0f1730;
+      --text:#eaf0ff;
+      --muted:#a9b7e6;
+      --accent:#61dafb;
+      --good:#2ee59d;
+      --bad:#ff4d6d;
+      --warn:#ffcc66;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 10% 10%, rgba(97,218,251,.18), transparent 55%),
+        radial-gradient(900px 600px at 85% 20%, rgba(46,229,157,.14), transparent 50%),
+        radial-gradient(900px 600px at 55% 95%, rgba(255,77,109,.10), transparent 55%),
+        linear-gradient(180deg, #070b16, var(--bg));
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .app{
+      width:min(980px, 100%);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    header{
+      padding:18px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      background:linear-gradient(90deg, rgba(97,218,251,.14), rgba(255,255,255,.02));
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .title h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .badge{
+      font-size:12px;
+      padding:3px 10px;
+      border-radius:999px;
+      background:rgba(97,218,251,.14);
+      border:1px solid rgba(97,218,251,.35);
+      color:var(--accent);
+      font-weight:600;
+    }
+    .subtitle{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .hud{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .hud .chip{
+      font-size:12px;
+      color:var(--muted);
+      padding:8px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.10);
+      display:flex;
+      gap:8px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .hud .chip b{color:var(--text); font-weight:700}
+    .progress{
+      height:10px;
+      width:240px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+      position:relative;
+    }
+    .progress > i{
+      display:block;
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, var(--accent), rgba(46,229,157,.95));
+      border-radius:999px;
+      box-shadow:0 0 18px rgba(97,218,251,.45);
+      transition:width .35s ease;
+    }
+
+    main{
+      padding:22px;
+      display:grid;
+      gap:16px;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius);
+      padding:18px;
+    }
+    .scenario{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+    }
+    .icon{
+      width:44px; height:44px;
+      border-radius:14px;
+      display:grid; place-items:center;
+      background:rgba(97,218,251,.12);
+      border:1px solid rgba(97,218,251,.35);
+      flex:0 0 auto;
+      box-shadow:0 0 30px rgba(97,218,251,.18);
+      font-size:20px;
+    }
+    .scenario h2{
+      margin:0 0 6px 0;
+      font-size:16px;
+      letter-spacing:.2px;
+    }
+    .scenario p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.45;
+      font-size:13px;
+    }
+
+    .prompt{
+      margin-top:10px;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(0,0,0,.12);
+      font-size:14px;
+      line-height:1.45;
+    }
+
+    .choices{
+      display:grid;
+      gap:12px;
+      margin-top:14px;
+    }
+    button.choice{
+      width:100%;
+      text-align:left;
+      padding:14px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      color:var(--text);
+      cursor:pointer;
+      transition:transform .08s ease, border-color .18s ease, background .18s ease;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+    }
+    button.choice:hover{
+      border-color:rgba(97,218,251,.45);
+      background:linear-gradient(180deg, rgba(97,218,251,.08), rgba(255,255,255,.02));
+      transform:translateY(-1px);
+    }
+    button.choice:active{transform:translateY(0)}
+    .letter{
+      width:28px; height:28px;
+      border-radius:10px;
+      display:grid; place-items:center;
+      font-weight:800;
+      color:#081024;
+      background:rgba(97,218,251,.95);
+      flex:0 0 auto;
+      box-shadow:0 0 18px rgba(97,218,251,.25);
+    }
+    .choice .txt{
+      font-size:14px;
+      line-height:1.35;
+      margin-top:2px;
+    }
+
+    .meta{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:8px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .meta .ref{
+      font-family:var(--mono);
+      opacity:.9;
+    }
+
+    .start{
+      text-align:center;
+      padding:34px 22px;
+    }
+    .start h2{
+      margin:0 0 10px 0;
+      font-size:20px;
+      letter-spacing:.3px;
+    }
+    .start p{
+      margin:0 auto 18px auto;
+      max-width:70ch;
+      color:var(--muted);
+      line-height:1.55;
+      font-size:13px;
+    }
+    .ctaRow{
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .btn{
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg, rgba(97,218,251,.12), rgba(255,255,255,.03));
+      color:var(--text);
+      cursor:pointer;
+      font-weight:800;
+      letter-spacing:.2px;
+      transition:transform .08s ease, border-color .18s ease, background .18s ease;
+      min-width:160px;
+    }
+    .btn:hover{
+      border-color:rgba(97,218,251,.55);
+      transform:translateY(-1px);
+    }
+    .btn:active{transform:translateY(0)}
+    .btn.secondary{
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      color:var(--muted);
+      font-weight:700;
+      min-width:160px;
+    }
+
+    /* Modal */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+    }
+    .overlay.show{display:flex}
+    .modal{
+      width:min(760px, 100%);
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg, rgba(16,26,51,.95), rgba(10,16,34,.92));
+      box-shadow:0 28px 90px rgba(0,0,0,.55);
+      overflow:hidden;
+    }
+    .modal header{
+      border-bottom:1px solid rgba(255,255,255,.10);
+      background:linear-gradient(90deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      padding:16px 18px;
+    }
+    .modalTitle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      width:100%;
+    }
+    .status{
+      font-weight:900;
+      letter-spacing:.4px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin:0;
+      font-size:14px;
+    }
+    .pill{
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      color:var(--muted);
+      background:rgba(255,255,255,.04);
+    }
+    .pill.good{border-color:rgba(46,229,157,.45); color:var(--good); background:rgba(46,229,157,.08)}
+    .pill.bad{border-color:rgba(255,77,109,.55); color:var(--bad); background:rgba(255,77,109,.08)}
+
+    .modalBody{
+      padding:18px;
+      display:grid;
+      gap:12px;
+    }
+    .quote{
+      border-left:4px solid rgba(255,255,255,.18);
+      background:rgba(0,0,0,.14);
+      border-radius:14px;
+      padding:12px 14px;
+      font-family:var(--mono);
+      color:#dfe8ff;
+      line-height:1.45;
+      font-size:12px;
+      white-space:pre-wrap;
+    }
+    .explain{
+      margin:0;
+      color:var(--muted);
+      line-height:1.55;
+      font-size:13px;
+    }
+    .modalActions{
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      padding:14px 18px 18px 18px;
+      border-top:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.02);
+      flex-wrap:wrap;
+    }
+    .modalActions .btn{min-width:140px}
+    .smallHint{
+      color:var(--muted);
+      font-size:12px;
+      margin:0;
+      padding:0 18px 16px 18px;
+      opacity:.95;
+    }
+    footer{
+      padding:14px 22px;
+      border-top:1px solid rgba(255,255,255,.10);
+      background:rgba(0,0,0,.10);
+      color:var(--muted);
+      font-size:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .kbd{
+      font-family:var(--mono);
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.16);
+      background:rgba(255,255,255,.04);
+      color:#d9e2ff;
+      font-size:11px;
+    }
+    a{color:var(--accent)}
+  </style>
+</head>
+<body>
+  <!--
+    Source grounding:
+    [EMEA Learning day - Sovereign Azure Local.pptx](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true&EntityRepresentationId=01b05f28-225d-4675-ad8d-0f68fd0dd6e5) [1](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)[2](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)
+
+    Notes:
+    - All firing reasons below are EXACT quotes from the PPT text extraction. [1](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)[2](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)
+  -->
+  <div class="app" id="app">
+    <header>
+      <div class="title">
+        <h1>🛡️ Sovereign Survival <span class="badge">Decision Game</span></h1>
+        <div class="subtitle">One wrong move and you're fired. Choose wisely — answers are randomized each round.</div>
+      </div>
+      <div class="hud">
+        <div class="chip"><span>Question</span> <b id="qCounter">0/0</b></div>
+        <div class="chip"><span>Score</span> <b id="score">0</b></div>
+        <div class="progress" aria-label="progress"><i id="bar"></i></div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- start screen injected here -->
+    </main>
+
+    <footer>
+      <div>Tip: Use <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> to pick an answer quickly.</div>
+      <div>Grounded on <span class="kbd">&lt;File&gt;EMEA Learning day - Sovereign Azure Local.pptx&lt;/File&gt;</span> [1](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)[2](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)</div>
+    </footer>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalStatus">
+    <div class="modal">
+      <header>
+        <div class="modalTitle">
+          <h3 class="status" id="modalStatus">Status</h3>
+          <span class="pill" id="modalPill">—</span>
+        </div>
+      </header>
+      <div class="modalBody">
+        <p class="explain" id="modalExplain"></p>
+        <div class="quote" id="modalQuote" hidden></div>
+        <div class="meta">
+          <span class="ref" id="modalRef"></span>
+          <span id="modalHint" class="pill" style="border-color:rgba(255,255,255,.14)">—</span>
+        </div>
+      </div>
+      <p class="smallHint" id="modalSmallHint"></p>
+      <div class="modalActions">
+        <button class="btn secondary" id="btnRestart">Restart</button>
+        <button class="btn" id="btnNext">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ------------------------------
+    // Question Bank (max 10)
+    // Every quote is an exact string from the PPT extraction. [1](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)[2](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)
+    // ------------------------------
+    const QUESTIONS = [
+      {
+        icon: "🌍",
+        situation: "Microsoft Sovereign Cloud",
+        prompt: "A customer says: “Sovereignty means we must isolate completely from everyone.” What do you do?",
+        ref: "Slide 8/9",
+        options: [
+          {
+            text: "Correct them: sovereignty is not isolation — staying connected is part of participating securely.",
+            correct: true,
+            quote: "Sovereignty is not about autarky. It is not about isolation. To participate in the digital economy, you need to be connected and need to work with international organizations, international customers, and international providers."
+          },
+          {
+            text: "Agree and recommend full isolation as the default definition of sovereignty.",
+            correct: false,
+            quote: "Sovereignty is not about autarky. It is not about isolation. To participate in the digital economy, you need to be connected and need to work with international organizations, international customers, and international providers."
+          },
+          {
+            text: "Tell them to build their own infrastructure and go it alone to be sovereign.",
+            correct: false,
+            quote: "It is not about isolation, and building your own infrastructure, customers may be worse off in terms of security, innovation, etc.. Cloud Value!"
+          }
+        ]
+      },
+      {
+        icon: "🧩",
+        situation: "Digital Sovereignty Controls",
+        prompt: "The customer asks what delivers sovereignty in Microsoft services. Which framing matches the rules?",
+        ref: "Slide 8",
+        options: [
+          {
+            text: "Explain it's delivered through a well-governed combination of technical, contractual, and operational controls.",
+            correct: true,
+            quote: "Delivered through technical, contractual, and operational measures."
+          },
+          {
+            text: "Say sovereignty is achieved purely through technical encryption and nothing else.",
+            correct: false,
+            quote: "Delivered through technical, contractual, and operational measures."
+          },
+          {
+            text: "Claim sovereign control requirements are identical for every workload and every customer.",
+            correct: false,
+            quote: "Workload dependent: Sovereign control requirements vary based on sensitivity and criticality."
+          }
+        ]
+      },
+      {
+        icon: "🏷️",
+        situation: "Seller Survival",
+        prompt: "You uncover a sovereign opportunity. What’s the required internal move?",
+        ref: "Slide 15/16",
+        options: [
+          {
+            text: "Tag the opportunity in MSX so teams can learn what’s needed and why.",
+            correct: true,
+            quote: "Tag your opportunity in MSX"
+          },
+          {
+            text: "Keep it untagged to avoid “noise” and handle it alone.",
+            correct: false,
+            quote: "Tag your opportunity\nThis provides insight to our teams on what we need to work on and why…"
+          },
+          {
+            text: "Only tag positive sovereign opportunities — never the negative ones.",
+            correct: false,
+            quote: "Tag your sovereign opportunities with the Sovereign Cloud Sales program (also the negative ones)"
+          }
+        ]
+      },
+      {
+        icon: "🔒",
+        situation: "Confidential Content Trap",
+        prompt: "You’re building a customer deck. You find a competitive slide marked confidential. What do you do?",
+        ref: "Slide 38/39/40/25",
+        options: [
+          {
+            text: "Remove/avoid the confidential material; keep customer decks clean of internal-only content.",
+            correct: true,
+            quote: "MICROSOFT CONFIDENTIAL. DO NOT SHARE WITH CUSTOMERS OR USE AS MARKETING MATERIAL."
+          },
+          {
+            text: "Use the confidential slide to “win the deal” — the customer will love the battlecard.",
+            correct: false,
+            quote: "MICROSOFT CONFIDENTIAL. DO NOT SHARE WITH CUSTOMERS OR USE AS MARKETING MATERIAL."
+          },
+          {
+            text: "Keep a “hidden” internal slide in the customer deck anyway, just in case you need it.",
+            correct: false,
+            quote: "Slide to be hidden for customer presentations"
+          }
+        ]
+      },
+      {
+        icon: "🛰️",
+        situation: "Connected vs Disconnected",
+        prompt: "The customer needs air-gapped operations but also wants optional connectivity when allowed. Which positioning is correct?",
+        ref: "Slide 19/12",
+        options: [
+          {
+            text: "Position Azure Local for connected OR fully autonomous (air-gapped) operations.",
+            correct: true,
+            quote: "Operate seamlessly when connected to Azure or fully autonomous in air-gapped"
+          },
+          {
+            text: "Say Azure Local is connected-only; air-gapped isn't part of the operating model.",
+            correct: false,
+            quote: "Operate seamlessly when connected to Azure or fully autonomous in air-gapped"
+          },
+          {
+            text: "Say the control plane is always disconnected; customers have no connected option at all.",
+            correct: false,
+            quote: "Azure-consistent control plane connected to Azure or completely disconnected"
+          }
+        ]
+      },
+      {
+        icon: "🧱",
+        situation: "Hardware Choice",
+        prompt: "A customer asks how hardware is selected for Azure Local. What's the right answer?",
+        ref: "Slide 21/22",
+        options: [
+          {
+            text: "Let them choose hardware from their preferred vendor and use validated solutions.",
+            correct: true,
+            quote: "Choose hardware from your preferred vendor"
+          },
+          {
+            text: "Tell them hardware is fixed and must be purchased only as Microsoft-defined racks.",
+            correct: false,
+            quote: "Engage directly with your preferred vendor"
+          },
+          {
+            text: "Recommend skipping validation and building any random cluster to go faster.",
+            correct: false,
+            quote: "Validated Hardware"
+          }
+        ]
+      },
+      {
+        icon: "📩",
+        situation: "Preview Nomination",
+        prompt: "You have a qualified customer lead for the preview. What is the required call-to-action?",
+        ref: "Slide 25/59",
+        options: [
+          {
+            text: "Reach out to alrscustomerintake@microsoft.com with prospective customer leads.",
+            correct: true,
+            quote: "Please reach out to alrscustomerintake@microsoft.com with prospective customer leads"
+          },
+          {
+            text: "Wait until GA; don't engage early with the product team.",
+            correct: false,
+            quote: "interested in engaging with the product team to preview the product in Q1CY26"
+          },
+          {
+            text: "Nominate only tiny footprints; large scale isn't relevant to the preview.",
+            correct: false,
+            quote: "customers requiring clusters with 1,000s of cores per location, with total footprint of 10K+ cores"
+          }
+        ]
+      },
+      {
+        icon: "🧯",
+        situation: "Resilient Architecture",
+        prompt: "A customer wants to “panic-exit immediately” due to sovereignty breach fears. What's the correct guidance?",
+        ref: "Slide 10",
+        options: [
+          {
+            text: "Balance sovereignty risk with cloud value and cybersecurity — don’t overreact to rare events.",
+            correct: true,
+            quote: "The risk of sovereignty breaches are very rare and need to be balanced against cloud value and cyber security!"
+          },
+          {
+            text: "Assume breaches are common and advise immediate exit as the default stance.",
+            correct: false,
+            quote: "The risk of sovereignty breaches are very rare and need to be balanced against cloud value and cyber security!"
+          },
+          {
+            text: "Tell them sovereignty requires immediate exit in all cases, no tradeoffs.",
+            correct: false,
+            quote: "The risk of sovereignty breaches are very rare and need to be balanced against cloud value and cyber security!"
+          }
+        ]
+      },
+      {
+        icon: "🖥️",
+        situation: "Traditional Apps on Azure Local",
+        prompt: "Customer: “We have traditional apps and want our own images.” Which answer is aligned?",
+        ref: "Slide 27",
+        options: [
+          {
+            text: "Use Azure Local VMs (enabled by Azure Arc) to run traditional apps with your own or Marketplace images.",
+            correct: true,
+            quote: "Run traditional apps in VMs with your own images or Azure Marketplace images"
+          },
+          {
+            text: "Say Azure Local only supports containers; VMs aren’t part of the offer.",
+            correct: false,
+            quote: "Full-featured, general-purpose virtual machines"
+          },
+          {
+            text: "Say they can’t use Azure portal/CLI automation for VM operations on Azure Local.",
+            correct: false,
+            quote: "Use familiar Azure portal, Azure CLI and automation templates for cloud-consistent VM operations"
+          }
+        ]
+      },
+      {
+        icon: "🤝",
+        situation: "Conversation Control",
+        prompt: "A customer says: “We’ll build our own infrastructure; Microsoft can’t keep us safe in volatile times.” What do you do?",
+        ref: "Slide 15",
+        options: [
+          {
+            text: "Build trust and stay in control of the conversation; remove noise and fears.",
+            correct: true,
+            quote: "Be in control of the conversation\nBuild Trust"
+          },
+          {
+            text: "Agree that building their own infrastructure is the safest sovereign move.",
+            correct: false,
+            quote: "It is not about isolation, and building your own infrastructure, customers may be worse off in terms of security, innovation, etc.. Cloud Value!"
+          },
+          {
+            text: "Confirm Microsoft cannot ensure safety in politically volatile times.",
+            correct: false,
+            quote: "Microsoft is a trusted partner, we ensure the safety of the data and services of all our tenants even in politically volatile times"
+          }
+        ]
+      }
+    ];
+
+    // ------------------------------
+    // Game State
+    // ------------------------------
+    const state = {
+      started: false,
+      idx: 0,
+      score: 0,
+      order: [],          // randomized question order
+      currentChoices: [], // shuffled choices for the current question
+      fired: false
+    };
+
+    // ------------------------------
+    // DOM
+    // ------------------------------
+    const main = document.getElementById("main");
+    const qCounter = document.getElementById("qCounter");
+    const scoreEl = document.getElementById("score");
+    const bar = document.getElementById("bar");
+
+    const overlay = document.getElementById("overlay");
+    const modalStatus = document.getElementById("modalStatus");
+    const modalPill = document.getElementById("modalPill");
+    const modalExplain = document.getElementById("modalExplain");
+    const modalQuote = document.getElementById("modalQuote");
+    const modalRef = document.getElementById("modalRef");
+    const modalHint = document.getElementById("modalHint");
+    const modalSmallHint = document.getElementById("modalSmallHint");
+    const btnNext = document.getElementById("btnNext");
+    const btnRestart = document.getElementById("btnRestart");
+
+    // ------------------------------
+    // Utils
+    // ------------------------------
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+    function progressPct(){
+      const total = state.order.length || QUESTIONS.length;
+      return clamp((state.idx)/total*100, 0, 100);
+    }
+
+    function updateHUD(){
+      const total = state.order.length || QUESTIONS.length;
+      qCounter.textContent = `${Math.min(state.idx+1,total)}/${total}`;
+      scoreEl.textContent = state.score;
+      bar.style.width = `${progressPct()}%`;
+    }
+
+    // ------------------------------
+    // Screens
+    // ------------------------------
+    function renderStart(){
+      state.started = false;
+      state.idx = 0;
+      state.score = 0;
+      state.fired = false;
+      state.order = shuffle([...Array(QUESTIONS.length).keys()]); // random question order
+      updateHUD();
+
+      main.innerHTML = `
+        <section class="card start">
+          <h2>Welcome, Seller. Your mission: survive sovereign conversations.</h2>
+          <p>
+            You’ll face <b>${QUESTIONS.length}</b> scenarios grounded in the source deck.
+            Each question has <b>3 randomized choices</b>. Choose wrong once, and you’re fired — with an exact quote as your termination letter.
+          </p>
+          <div class="ctaRow">
+            <button class="btn" id="btnStart">Start Survival Run</button>
+            <button class="btn secondary" id="btnAbout">What counts as “sovereign” here?</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="scenario">
+            <div class="icon">📚</div>
+            <div>
+              <h2>Grounding</h2>
+              <p>
+                This game uses exact quotes from <span class="kbd">&lt;File&gt;EMEA Learning day - Sovereign Azure Local.pptx&lt;/File&gt;</span>.
+                If you want to tweak scenarios, edit the <span class="kbd">QUESTIONS</span> array in this HTML file.
+              </p>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById("btnStart").onclick = () => startGame();
+      document.getElementById("btnAbout").onclick = () => {
+        showModal({
+          kind: "info",
+          title: "Rule of the realm",
+          pill: { text: "Context", cls: "" },
+          explain:
+            "In this deck, sovereignty is framed as control and confidence without isolation — and delivered through technical, contractual, and operational controls.",
+          quote:
+            "Digital sovereignty isn’t about isolation. It’s about giving countries and companies confidence and control, without cutting themselves off from global security, intelligence, or innovation.",
+          ref: "Slide 14",
+          hint: "You’re not fired. Yet.",
+          smallHint: "Reminder: you survive by matching the deck’s exact language."
+        });
+      };
+    }
+
+    function renderQuestion(){
+      updateHUD();
+      const q = QUESTIONS[state.order[state.idx]];
+      const shuffled = shuffle(q.options);
+      state.currentChoices = shuffled;
+
+      const letters = ["1","2","3"];
+
+      main.innerHTML = `
+        <section class="card">
+          <div class="scenario">
+            <div class="icon" aria-hidden="true">${q.icon}</div>
+            <div>
+              <h2>${escapeHtml(q.situation)}</h2>
+              <p>${escapeHtml("Scenario grounded in the deck. Choose the action that keeps you employed.")}</p>
+              <div class="prompt">${escapeHtml(q.prompt)}</div>
+              <div class="choices" id="choices">
+                ${shuffled.map((opt,i)=>`
+                  <button class="choice" data-i="${i}" aria-label="Choice ${i+1}">
+                    <span class="letter">${letters[i]}</span>
+                    <span class="txt">${escapeHtml(opt.text)}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div class="meta">
+                <span>Answers shuffle every time. One mistake = termination.</span>
+                <span class="ref">${escapeHtml(q.ref)}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll("button.choice").forEach(btn=>{
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-i"));
+          handleChoice(i);
+        });
+      });
+    }
+
+    function renderWin(){
+      const total = state.order.length || QUESTIONS.length;
+      bar.style.width = "100%";
+      main.innerHTML = `
+        <section class="card start">
+          <h2>✅ You survived. Promotion unlocked.</h2>
+          <p>
+            You cleared <b>${total}</b> sovereign scenarios with a final score of <b>${state.score}</b>.
+            Your job is safe — for now.
+          </p>
+          <div class="ctaRow">
+            <button class="btn" id="btnRunAgain">Run it again (new shuffle)</button>
+            <button class="btn secondary" id="btnReview">Review the deck rules</button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById("btnRunAgain").onclick = () => startGame();
+      document.getElementById("btnReview").onclick = () => {
+        showModal({
+          kind: "info",
+          title: "Deck rule to remember",
+          pill: { text: "Key quote", cls: "" },
+          explain: "When in doubt, anchor to this framing.",
+          quote: "Our approach is straightforward. Digital sovereignty should be foundational to our cloud and services, delivered through a well-governed combination of technical, contractual, and operational controls. And because every workload and every organization has different levels of sensitivity and criticality, sovereignty requirements are adaptable to the needs of each customer.",
+          ref: "Slide 8",
+          hint: "Carry this into your next call.",
+          smallHint: "Pro move: copy the quote into your talk track."
+        });
+      };
+    }
+
+    // ------------------------------
+    // Gameplay
+    // ------------------------------
+    function startGame(){
+      state.started = true;
+      state.idx = 0;
+      state.score = 0;
+      state.fired = false;
+      state.order = shuffle([...Array(QUESTIONS.length).keys()]);
+      updateHUD();
+      renderQuestion();
+    }
+
+    function handleChoice(choiceIndex){
+      if(state.fired) return;
+      const q = QUESTIONS[state.order[state.idx]];
+      const picked = state.currentChoices[choiceIndex];
+
+      if(picked.correct){
+        state.score += 10;
+        updateHUD();
+        showModal({
+          kind: "good",
+          title: "You survived this round.",
+          pill: { text: "+10", cls: "good" },
+          explain: "You matched the deck’s rules. Keep going.",
+          quote: picked.quote,
+          ref: q.ref,
+          hint: "Next scenario ready.",
+          smallHint: "Tip: quotes shown here are verbatim from the deck."
+        });
+      } else {
+        state.fired = true;
+        showModal({
+          kind: "bad",
+          title: "YOU'RE FIRED.",
+          pill: { text: "Termination", cls: "bad" },
+          explain: "Wrong call. Here’s the exact deck quote that contradicts your move:",
+          quote: picked.quote,
+          ref: q.ref,
+          hint: "Press Restart to try again.",
+          smallHint: "In this mode, one mistake ends the run."
+        });
+      }
+    }
+
+    function next(){
+      if(state.fired){
+        // can't proceed
+        return;
+      }
+      state.idx += 1;
+      const total = state.order.length || QUESTIONS.length;
+      if(state.idx >= total){
+        renderWin();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    // ------------------------------
+    // Modal
+    // ------------------------------
+    function showModal({kind, title, pill, explain, quote, ref, hint, smallHint}){
+      modalStatus.textContent = title;
+      modalPill.textContent = pill?.text ?? "—";
+      modalPill.className = "pill " + (pill?.cls || "");
+      modalExplain.textContent = explain || "";
+      modalRef.textContent = ref ? `Source: ${ref}` : "";
+      modalHint.textContent = hint || "—";
+      modalSmallHint.textContent = smallHint || "";
+
+      if(quote){
+        modalQuote.hidden = false;
+        modalQuote.textContent = quote;
+      } else {
+        modalQuote.hidden = true;
+        modalQuote.textContent = "";
+      }
+
+      // Button states
+      if(kind === "bad"){
+        btnNext.disabled = true;
+        btnNext.style.opacity = .5;
+        btnNext.style.cursor = "not-allowed";
+      } else {
+        btnNext.disabled = false;
+        btnNext.style.opacity = 1;
+        btnNext.style.cursor = "pointer";
+      }
+
+      overlay.classList.add("show");
+    }
+
+    function closeModal(){
+      overlay.classList.remove("show");
+    }
+
+    btnNext.addEventListener("click", () => {
+      closeModal();
+      next();
+    });
+
+    btnRestart.addEventListener("click", () => {
+      closeModal();
+      renderStart();
+    });
+
+    overlay.addEventListener("click", (e) => {
+      if(e.target === overlay) closeModal();
+    });
+
+    // ------------------------------
+    // Keyboard shortcuts
+    // ------------------------------
+    document.addEventListener("keydown", (e) => {  
+      // if modal open
+      if(overlay.classList.contains("show")){
+        if(e.key === "Escape") closeModal();
+        if(e.key === "Enter" && !btnNext.disabled) { closeModal(); next(); }
+        return;
+      }
+
+      if(!state.started) return;
+
+      if(e.key === "1" || e.key === "2" || e.key === "3"){
+        const idx = Number(e.key) - 1;
+        const btn = document.querySelector(`button.choice[data-i="${idx}"]`);
+        if(btn) btn.click();
+      }
+    });
+
+    // ------------------------------
+    // Helpers
+    // ------------------------------
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // Boot
+    renderStart();
+  </script>
+
+  <!--
+    Citations:
+    - All quotes and scenario rules derived from [EMEA Learning day - Sovereign Azure Local.pptx](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true&EntityRepresentationId=01b05f28-225d-4675-ad8d-0f68fd0dd6e5) [1](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)[2](https://microsofteur-my.sharepoint.com/personal/jukkap_microsoft_com/_layouts/15/Doc.aspx?sourcedoc=%7B809E5514-ACD7-4B2C-9DCE-7B537F4D8A55%7D&file=EMEA%20Learning%20day%20-%20Sovereign%20Azure%20Local.pptx&action=edit&mobileredirect=true)
+  -->
+</body>
+</html>
